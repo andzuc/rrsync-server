@@ -11,5 +11,9 @@ if [ -f .env ]; then
 fi
 
 set +e
-createLocalVolume rrsync-archives "${RRSYNC_ARCHIVES_PATH}"
-createLocalVolume rrsync-tmp "${RRSYNC_TMP_PATH}"
+if [ -n "${RRSYNC_ARCHIVES_PATH}" ]; then
+    createLocalVolume rrsync-archives "${RRSYNC_ARCHIVES_PATH}"
+fi
+if [ -n "${RRSYNC_TMP_PATH}" ]; then
+    createLocalVolume rrsync-tmp "${RRSYNC_TMP_PATH}"
+fi
