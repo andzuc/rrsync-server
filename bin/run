@@ -43,7 +43,7 @@ echo "  Tmp volume: ${RRSYNC_TMP}"
 echo "  GPG Key: ${GPG_KEYID}"
 echo "  Port: 2222"
 
-docker run --rm -d \
+docker run -d \
        -p 2222:22 \
        --mount type=volume,source="${RRSYNC_ARCHIVES}",target=/archives \
        --mount type=volume,source="${RRSYNC_TMP}",target=/tmp/rrsync \

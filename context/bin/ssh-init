@@ -2,19 +2,29 @@
 
 set -e
 
-addgroup -g ${RRSYNC_GID} rrsync
-adduser -u ${RRSYNC_UID} -G rrsync -D rrsync
-passwd -u rrsync
+# Crea il gruppo rrsync solo se non esiste già
+if ! getent group rrsync >/dev/null 2>&1; then
+    addgroup -g "${RRSYNC_GID}" rrsync
+fi
+
+# Crea l'utente rrsync solo se non esiste già
+if ! getent passwd rrsync >/dev/null 2>&1; then
+    adduser -u "${RRSYNC_UID}" -G rrsync -D rrsync
+fi
+passwd -u rrsync >/dev/null 2>&1 || true
 
 [ -d /tmp/rrsync ] || mkdir /tmp/rrsync
 chown rrsync:rrsync /archives /tmp/rrsync
 
 # FIFO ttsync-wrapper
 export LOG_FIFO=/tmp/rrsync.fifo
-mkfifo ${LOG_FIFO}
-chown root:rrsync ${LOG_FIFO}
-chmod 0460 ${LOG_FIFO}
-tail -n +0 -f ${LOG_FIFO} &
+if [ ! -p "${LOG_FIFO}" ]; then
+    rm -f "${LOG_FIFO}"
+    mkfifo "${LOG_FIFO}"
+fi
+chown root:rrsync "${LOG_FIFO}"
+chmod 0460 "${LOG_FIFO}"
+tail -n +0 -f "${LOG_FIFO}" &
 
 cd /home/rrsync
 su rrsync -s /bin/sh /usr/local/bin/rrsync-wrapper-init
