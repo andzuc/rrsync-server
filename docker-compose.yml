@@ -1,6 +1,6 @@
 services:
   rrsync-server:
-    image: andzuc/rrsync-server:1.7-alpine-3.20
+    image: andzuc/rrsync-server:1.8-alpine-3.20
     container_name: rrsync-server
     environment:
       - GPG_KEYID
@@ -9,6 +9,7 @@ services:
       - rrsync-tmp:/tmp/rrsync
     ports:
       - 2222:22
+    restart: unless-stopped
 volumes:
   rrsync-archives:
     external: true
